@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#060b16">
+<link rel="manifest" href="./manifest.json">
+  <title>jadwal workout harian</title>
+  <style>
+  body {
+    background: #060b16;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, sans-serif;
+    padding: 20px;
+    margin: 0;
+  }
+  .hero {
+    margin-bottom: 16px;
+  }
+  h1 {
+    color: #38bdf8;
+    font-size: 34px;
+    line-height: 1.25;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-top: 2px;
+    margin-bottom: 2px;
+    line-height: 1.4;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    flex: 1;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e3a5f;
+    border-radius: 8px;
+    padding: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: #38bdf8;
+    color: #060b16;
+    border-color: #38bdf8;
+  }
+  .add-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .add-box input {
+    flex: 1;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e3a5f;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  #addBtn {
+    background: #38bdf8;
+    color: #060b16;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: bold;
+  }
+  .progress-text {
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 0 0 10px 0;
+  }
+  .day-panel {
+    display: none;
+  }
+  .day-panel.active {
+    display: block;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f172a;
+    border: 1px solid #1e3a5f;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-top: 8px;
+  }
+  .item label {
+    margin-left: 8px;
+  }
+  .item label.checked {
+    text-decoration: line-through;
+    color: #64748b;
+  }
+  .delete-btn {
+    background: transparent;
+    color: #f8fafc;
+    border: none;
+    font-weight: bold;
+    font-size: 18px;
+    padding: 0px;
+  }
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  #resetBtn,
+  #saveLogBtn {
+    background: #0f172a;
+    color: #38bdf8;
+    border: 2px solid #38bdf8;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: bold;
+  }
+  #saveLogBtn {
+    background: #38bdf8;
+    color: #060b16;
+    border-color: #38bdf8;
+  }
+  .rest-timer {
+    margin-top: 20px;
+    padding: 14px;
+    background: #0f172a;
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+  }
+  #restDisplay {
+    display: block;
+    font-size: 32px;
+    font-weight: bold;
+    color: #38bdf8;
+    margin-bottom: 12px;
+  }
+  .rest-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .rest-preset-btn {
+    background: #060b16;
+    color: #f8fafc;
+    border: 1px solid #1e3a5f;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-weight: bold;
+  }
+  .rest-preset-btn.active {
+    background: #38bdf8;
+    color: #060b16;
+    border-color: #38bdf8;
+  }
+  #restToggleBtn,
+  #restResetBtn {
+    background: #38bdf8;
+    color: #060b16;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: bold;
+    margin-right: 8px;
+  }
+  #restResetBtn {
+    background: #060b16;
+    color: #38bdf8;
+    border: 1px solid #38bdf8;
+  }
+  .history-box {
+    margin-top: 20px;
+    padding: 14px;
+    background: #0f172a;
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+  }
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .history-title {
+    margin: 0;
+    font-size: 16px;
+    color: #38bdf8;
+  }
+  #clearHistoryBtn {
+    background: #060b16;
+    color: #94a3b8;
+    border: 1px solid #1e3a5f;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .history-item {
+    background: #060b16;
+    border: 1px solid #1e3a5f;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .history-meta {
+    color: #38bdf8;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .history-exercises {
+    color: #cbd5e1;
+    line-height: 1.4;
+  }
+  .history-empty {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 0;
+  }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1>Latihan 7 Hari</h1>
+    <p class="subtitle">•Konsisten 🔥 •Disiplin 📅 •Semangat ⚡</p>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-target="HARI1">HARI 1</button>
+    <button type="button" class="tab-btn" data-target="HARI2">HARI 2</button>
+    <button type="button" class="tab-btn" data-target="HARI3">HARI 3</button>
+    <button type="button" class="tab-btn" data-target="HARI4">HARI 4</button>
+    <button type="button" class="tab-btn" data-target="HARI5">HARI 5</button>
+    <button type="button" class="tab-btn" data-target="HARI6">HARI 6</button>
+    <button type="button" class="tab-btn" data-target="HARI7">HARI 7</button>
+  </div>
+
+  <div class="add-box">
+    <input type="text" id="newExercise" placeholder="tambahkan gerakan:">
+    <button type="button" id="addBtn">+ tambah</button>
+  </div>
+
+  <p id="progressText" class="progress-text">Progres HARI1: 0/0 selesai</p>
+
+  <!-- HARI 1 -->
+  <div class="day-panel active" id="HARI1">
+    <div class="item">
+      <div>
+        <input type="checkbox" id="h1-1">
+        <label for="h1-1"></label>
+      </div>
+      <button type="button" class="delete-btn">×</button>
+    </div>
+  </div>
+
+  <!-- HARI 2 -->
+  <div class="day-panel" id="HARI2">
+    <div class="item">
+      <div>
+        <input type="checkbox" id="h2-1">
+        <label for="h2-1"></label>
+      </div>
+      <button type="button" class="delete-btn">×</button>
+    </div>
+  </div>
+
+  <!-- HARI 3 -->
+  <div class="day-panel" id="HARI3">
+    <div class="item">
+      <div>
+        <input type="checkbox" id="h3-1">
+        <label for="h3-1"></label>
+      </div>
+      <button type="button" class="delete-btn">×</button>
+    </div>
+  </div>
+
+  <!-- HARI 4 -->
+  <div class="day-panel" id="HARI4">
+    <div class="item">
+      <div>
+        <input type="checkbox" id="h4-1">
+        <label for="h4-1"></label>
+      </div>
+      <button type="button" class="delete-btn">×</button>
+    </div>
+  </div>
+
+  <!-- HARI 5 -->
+  <div class="day-panel" id="HARI5">
+    <div class="item">
+      <div>
+        <input type="checkbox" id="h5-1">
+        <label for="h5-1"></label>
+      </div>
+      <button type="button" class="delete-btn">×</button>
+    </div>
+  </div>
+
+  <!-- HARI 6 -->
+  <div class="day-panel" id="HARI6">
+    <div class="item">
+      <div>
+        <input type="checkbox" id="h6-1">
+        <label for="h6-1"></label>
+      </div>
+      <button type="button" class="delete-btn">×</button>
+    </div>
+  </div>
+
+  <!-- HARI 7 -->
+  <div class="day-panel" id="HARI7">
+    <div class="item">
+      <div>
+        <input type="checkbox" id="h7-1">
+        <label for="h7-1"></label>
+      </div>
+      <button type="button" class="delete-btn">×</button>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button type="button" id="resetBtn">reset centang</button>
+    <button type="button" id="saveLogBtn">simpan ke history</button>
+  </div>
+
+  <div class="rest-timer">
+    <span id="restDisplay">01:00</span>
+
+    <div class="rest-presets">
+      <button type="button" class="rest-preset-btn" data-seconds="30">30s</button>
+      <button type="button" class="rest-preset-btn" data-seconds="60">1m</button>
+      <button type="button" class="rest-preset-btn" data-seconds="120">2m</button>
+      <button type="button" class="rest-preset-btn" data-seconds="180">3m</button>
+      <button type="button" class="rest-preset-btn" data-seconds="300">5m</button>
+    </div>
+
+    <button type="button" id="restToggleBtn">Mulai</button>
+    <button type="button" id="restResetBtn">Reset</button>
+  </div>
+
+  <section class="history-box">
+    <div class="history-header">
+      <h2 class="history-title">Workout History</h2>
+      <button type="button" id="clearHistoryBtn">hapus history</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </section>
+
+  <script>
+  const STORAGE_KEY = "latihan_7_hari_storage_v1";
+  const HISTORY_KEY = "latihan_7_hari_history_v1";
+
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const dayPanels = document.querySelectorAll(".day-panel");
+  const addBtn = document.getElementById("addBtn");
+  const newExerciseInput = document.getElementById("newExercise");
+  const resetBtn = document.getElementById("resetBtn");
+  const saveLogBtn = document.getElementById("saveLogBtn");
+  const progressText = document.getElementById("progressText");
+  const historyListEl = document.getElementById("historyList");
+  const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+  function getActiveDayId() {
+    const activePanel = document.querySelector(".day-panel.active");
+    return activePanel ? activePanel.id : "HARI1";
+  }
+
+  function readInitialDataFromDom() {
+    const initial = {};
+    dayPanels.forEach(function (panel) {
+      const dayId = panel.id;
+      const items = [];
+      panel.querySelectorAll(".item").forEach(function (itemEl, idx) {
+        const checkbox = itemEl.querySelector('input[type="checkbox"]');
+        const label = itemEl.querySelector("label");
+        items.push({
+          id: (checkbox && checkbox.id) ? checkbox.id : (dayId + "-item-" + idx),
+          text: label ? label.textContent.trim() : "",
+          checked: checkbox ? checkbox.checked : false
+        });
+      });
+      initial[dayId] = items;
+    });
+    return initial;
+  }
+
+  function loadWorkoutData() {
+    const fallback = readInitialDataFromDom();
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+
+    try {
+      const parsed = JSON.parse(raw);
+      const merged = {};
+      Object.keys(fallback).forEach(function (dayId) {
+        merged[dayId] = Array.isArray(parsed[dayId]) ? parsed[dayId] : fallback[dayId];
+      });
+      return merged;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function loadHistoryData() {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  let workoutData = loadWorkoutData();
+  let workoutHistory = loadHistoryData();
+
+  function saveWorkoutData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(workoutData));
+  }
+
+  function saveHistoryData() {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(workoutHistory));
+  }
+
+  function updateProgress() {
+    if (!progressText) return;
+    const dayId = getActiveDayId();
+    const list = workoutData[dayId] || [];
+    const selesai = list.filter(function (it) {
+      return Boolean(it.checked);
+    }).length;
+    progressText.textContent = `Progres ${dayId}: ${selesai}/${list.length} selesai`;
+  }
+
+  function createItemElement(item) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "item";
+    wrapper.dataset.id = item.id;
+
+    const leftDiv = document.createElement("div");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.id = item.id;
+    checkbox.checked = Boolean(item.checked);
+
+    const label = document.createElement("label");
+    label.htmlFor = item.id;
+    label.textContent = item.text;
+    if (item.checked) {
+      label.classList.add("checked");
+    }
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "delete-btn";
+    delBtn.textContent = "×";
+
+    leftDiv.appendChild(checkbox);
+    leftDiv.appendChild(label);
+    wrapper.appendChild(leftDiv);
+    wrapper.appendChild(delBtn);
+
+    return wrapper;
+  }
+
+  function renderPanels() {
+    dayPanels.forEach(function (panel) {
+      const dayId = panel.id;
+      panel.innerHTML = "";
+      const list = workoutData[dayId] || [];
+      list.forEach(function (item) {
+        panel.appendChild(createItemElement(item));
+      });
+    });
+    updateProgress();
+  }
+
+  function renderHistory() {
+    if (!historyListEl) return;
+    historyListEl.innerHTML = "";
+
+    if (!workoutHistory.length) {
+      const empty = document.createElement("p");
+      empty.className = "history-empty";
+      empty.textContent = "Belum ada riwayat workout tersimpan.";
+      historyListEl.appendChild(empty);
+      return;
+    }
+
+    workoutHistory.forEach(function (entry) {
+      const card = document.createElement("div");
+      card.className = "history-item";
+
+      const meta = document.createElement("div");
+      meta.className = "history-meta";
+      meta.textContent = `${entry.dayId} • ${entry.completed}/${entry.total} selesai • ${entry.timestamp}`;
+
+      const ex = document.createElement("div");
+      ex.className = "history-exercises";
+      ex.textContent = entry.exercises.length
+        ? entry.exercises.join(", ")
+        : "Tidak ada gerakan tercentang";
+
+      card.appendChild(meta);
+      card.appendChild(ex);
+      historyListEl.appendChild(card);
+    });
+  }
+
+  function recordCurrentDayHistory() {
+    const dayId = getActiveDayId();
+    const list = workoutData[dayId] || [];
+    const doneItems = list.filter(function (it) {
+      return Boolean(it.checked);
+    });
+
+    if (!doneItems.length) return false;
+
+    const now = new Date();
+    const timestamp = now.toLocaleString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    workoutHistory.unshift({
+      id: "log-" + Date.now(),
+      dayId: dayId,
+      completed: doneItems.length,
+      total: list.length,
+      exercises: doneItems.map(function (it) { return it.text || "(tanpa nama)"; }),
+      timestamp: timestamp
+    });
+
+    saveHistoryData();
+    renderHistory();
+    return true;
+  }
+
+  // Pindah tab hari
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const targetId = btn.getAttribute("data-target");
+      const targetPanel = document.getElementById(targetId);
+      if (!targetPanel) return;
+
+      tabBtns.forEach(function (b) { b.classList.remove("active"); });
+      dayPanels.forEach(function (p) { p.classList.remove("active"); });
+
+      btn.classList.add("active");
+      targetPanel.classList.add("active");
+      updateProgress();
+    });
+  });
+
+  // Tambah gerakan baru & simpan
+  addBtn.addEventListener("click", function () {
+    const text = newExerciseInput.value.trim();
+    if (!text) return;
+
+    const activePanel = document.querySelector(".day-panel.active");
+    if (!activePanel) return;
+
+    const dayId = activePanel.id;
+    const newItem = {
+      id: dayId + "-" + Date.now(),
+      text: text,
+      checked: false
+    };
+
+    workoutData[dayId].push(newItem);
+    saveWorkoutData();
+    activePanel.appendChild(createItemElement(newItem));
+    newExerciseInput.value = "";
+    updateProgress();
+  });
+
+  // Simpan status centang saat diubah & update efek label + progres
+  document.addEventListener("change", function (e) {
+    if (!e.target.matches('.day-panel input[type="checkbox"]')) return;
+
+    const panel = e.target.closest(".day-panel");
+    const itemEl = e.target.closest(".item");
+    if (!panel || !itemEl) return;
+
+    const dayId = panel.id;
+    const itemId = itemEl.dataset.id;
+    const target = (workoutData[dayId] || []).find(function (it) {
+      return it.id === itemId;
+    });
+
+    const label = itemEl.querySelector("label");
+    if (label) {
+      label.classList.toggle("checked", e.target.checked);
+    }
+
+    if (target) {
+      target.checked = e.target.checked;
+      saveWorkoutData();
+      updateProgress();
+    }
+  });
+
+  // Hapus item saat tombol × ditekan & simpan
+  document.addEventListener("click", function (e) {
+    if (!e.target.classList.contains("delete-btn")) return;
+
+    const panel = e.target.closest(".day-panel");
+    const itemEl = e.target.closest(".item");
+    if (!panel || !itemEl) return;
+
+    const dayId = panel.id;
+    const itemId = itemEl.dataset.id;
+
+    workoutData[dayId] = (workoutData[dayId] || []).filter(function (it) {
+      return it.id !== itemId;
+    });
+    saveWorkoutData();
+    itemEl.remove();
+    updateProgress();
+  });
+
+  // Simpan gerakan tercentang ke history secara manual
+  if (saveLogBtn) {
+    saveLogBtn.addEventListener("click", function () {
+      recordCurrentDayHistory();
+    });
+  }
+
+  // Reset centang di hari aktif (otomatis catat history jika ada yang tercentang) & simpan
+  resetBtn.addEventListener("click", function () {
+    const activePanel = document.querySelector(".day-panel.active");
+    if (!activePanel) return;
+
+    recordCurrentDayHistory();
+
+    const dayId = activePanel.id;
+    activePanel.querySelectorAll('input[type="checkbox"]').forEach(function (box) {
+      box.checked = false;
+    });
+    activePanel.querySelectorAll("label").forEach(function (lbl) {
+      lbl.classList.remove("checked");
+    });
+
+    (workoutData[dayId] || []).forEach(function (it) {
+      it.checked = false;
+    });
+    saveWorkoutData();
+    updateProgress();
+  });
+
+  if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener("click", function () {
+      workoutHistory = [];
+      saveHistoryData();
+      renderHistory();
+    });
+  }
+
+  renderPanels();
+  renderHistory();
+  saveWorkoutData();
+
+  // --- Rest Timer ---
+  const restDisplay = document.getElementById("restDisplay");
+  const restToggleBtn = document.getElementById("restToggleBtn");
+  const restResetBtn = document.getElementById("restResetBtn");
+  const restPresetBtns = document.querySelectorAll(".rest-preset-btn");
+
+  let durasiAwal = 60;
+  let sisaDetik = durasiAwal;
+  let intervalId = null;
+  let audioCtx = null;
+
+  function siapkanAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+
+    if (!audioCtx) {
+      audioCtx = new AudioCtx();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function updateRestDisplay() {
+    const menit = String(Math.floor(sisaDetik / 60)).padStart(2, "0");
+    const detik = String(sisaDetik % 60).padStart(2, "0");
+    if (restDisplay) {
+      restDisplay.textContent = `${menit}:${detik}`;
+    }
+  }
+
+  function setActivePresetButton(detik) {
+    restPresetBtns.forEach(function (btn) {
+      const btnDetik = Number(btn.dataset.seconds);
+      btn.classList.toggle("active", btnDetik === detik);
+    });
+  }
+
+  function mainkanRingtoneSelesai() {
+    const ctx = siapkanAudioContext();
+    if (!ctx) return;
+
+    const polaAlarm = [
+      { freq: 1046, mulai: 0.0, durasi: 0.14 },
+      { freq: 1568, mulai: 0.16, durasi: 0.14 },
+      { freq: 1046, mulai: 0.34, durasi: 0.14 },
+      { freq: 1568, mulai: 0.50, durasi: 0.14 },
+      { freq: 1046, mulai: 0.78, durasi: 0.14 },
+      { freq: 1568, mulai: 0.94, durasi: 0.14 },
+      { freq: 1046, mulai: 1.12, durasi: 0.14 },
+      { freq: 1568, mulai: 1.28, durasi: 0.24 }
+    ];
+
+    polaAlarm.forEach(function (nada) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(nada.freq, ctx.currentTime + nada.mulai);
+
+      gain.gain.setValueAtTime(0.01, ctx.currentTime + nada.mulai);
+      gain.gain.linearRampToValueAtTime(0.55, ctx.currentTime + nada.mulai + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + nada.mulai + nada.durasi);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(ctx.currentTime + nada.mulai);
+      osc.stop(ctx.currentTime + nada.mulai + nada.durasi + 0.03);
+    });
+  }
+
+  if (restToggleBtn) {
+    restToggleBtn.addEventListener("click", function () {
+      siapkanAudioContext();
+
+      if (intervalId === null) {
+        restToggleBtn.textContent = "Jeda";
+        intervalId = setInterval(function () {
+          if (sisaDetik > 0) {
+            sisaDetik -= 1;
+            updateRestDisplay();
+          }
+          if (sisaDetik <= 0) {
+            clearInterval(intervalId);
+            intervalId = null;
+            restToggleBtn.textContent = "Mulai";
+            mainkanRingtoneSelesai();
+          }
+        }, 1000);
+      } else {
+        clearInterval(intervalId);
+        intervalId = null;
+        restToggleBtn.textContent = "Mulai";
+      }
+    });
+  }
+
+  if (restResetBtn) {
+    restResetBtn.addEventListener("click", function () {
+      clearInterval(intervalId);
+      intervalId = null;
+      sisaDetik = durasiAwal;
+      updateRestDisplay();
+      if (restToggleBtn) {
+        restToggleBtn.textContent = "Mulai";
+      }
+    });
+  }
+
+  restPresetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const detikBaru = Number(btn.dataset.seconds);
+      if (!Number.isNaN(detikBaru) && detikBaru > 0) {
+        clearInterval(intervalId);
+        intervalId = null;
+        durasiAwal = detikBaru;
+        sisaDetik = detikBaru;
+        setActivePresetButton(detikBaru);
+        updateRestDisplay();
+        if (restToggleBtn) {
+          restToggleBtn.textContent = "Mulai";
+        }
+      }
+    });
+  });
+
+  setActivePresetButton(durasiAwal);
+  updateRestDisplay();
+  if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+  </script>
+</body>
+</html>
